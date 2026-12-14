@@ -1,0 +1,39 @@
+name: Deploy MkDocs to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main                      # 仅在 main 分支推送时触发
+    paths:
+      - 'docs/**'                 # docs 目录及其子目录文件变化时触发
+      - 'mkdocs.yml'              # 站点配置文件变化时触发
+      - '.github/workflows/deploy.yml'   # 工作流文件本身变化时触发
+
+permissions:
+  contents: write                 # 允许工作流向 gh-pages 分支写入构建结果
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
+
+      - name: 设置 Python 环境
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 安装 MkDocs 及主题
+        run: |
+          pip install mkdocs-material
+
+      - name: 构建静态文档
+        run: |
+          mkdocs build            # 生成的静态文件存放在 site 目录
+
+      - name: 部署到 GitHub Pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages        # 部署目标分支
+          folder: site            # 待部署的构建目录
